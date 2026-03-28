@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Page Not Found – IDSP</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: #0D1B2A;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .container { max-width: 500px; }
+
+  .error-code {
+    font-family: 'Space Mono', monospace;
+    font-size: 8rem;
+    font-weight: 700;
+    color: #00C896;
+    line-height: 1;
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeIn .6s ease forwards;
+  }
+
+  .error-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 14px;
+    opacity: 0;
+    animation: fadeIn .6s ease .2s forwards;
+  }
+
+  .error-msg {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.7;
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: fadeIn .6s ease .4s forwards;
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeIn .6s ease .6s forwards;
+  }
+
+  .btn {
+    padding: 13px 28px;
+    border-radius: 50px;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    border: none;
+    transition: all .2s;
+    display: inline-block;
+  }
+  .btn-primary { background: #00C896; color: #0D1B2A; }
+  .btn-primary:hover { background: #00dda7; transform: translateY(-2px); }
+  .btn-ghost { background: transparent; color: rgba(255,255,255,0.7); border: 1.5px solid rgba(255,255,255,0.2); }
+  .btn-ghost:hover { border-color: #00C896; color: #00C896; }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeIn .6s ease forwards;
+  }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: #00C896; }
+  .logo-text { font-family: 'Space Mono', monospace; font-size: 1rem; font-weight: 700; color: #fff; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <div class="logo-text">IDSP</div>
+  </div>
+
+  <div class="error-code">404</div>
+  <div class="error-title">Page Not Found</div>
+  <div class="error-msg">
+    The page you are looking for does not exist or has been moved.
+    Do not worry — you can go back to the platform and continue learning.
+  </div>
+
+  <div class="actions">
+    <a href="idsp_v2.html" class="btn btn-primary">🏠 Go to Home</a>
+    <a href="javascript:history.back()" class="btn btn-ghost">← Go Back</a>
+  </div>
+</div>
+</body>
+</html>

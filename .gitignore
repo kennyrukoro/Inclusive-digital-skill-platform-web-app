@@ -1,0 +1,52 @@
+# ============================================================
+#  IDSP — .gitignore
+#  File: .gitignore
+#  Purpose: Tells Git which files to NEVER upload to GitHub.
+#           This protects your passwords, database credentials,
+#           and unnecessary files from being made public.
+# ============================================================
+
+# ── ENVIRONMENT VARIABLES (MOST IMPORTANT) ──────────────────
+# This file contains your database password, JWT secret,
+# and email credentials. NEVER upload this to GitHub.
+.env
+.env.local
+.env.production
+.env.staging
+
+# ── NODE MODULES ─────────────────────────────────────────────
+# This folder is created automatically by npm install.
+# It can be very large (100MB+). Anyone cloning your repo
+# can recreate it by running npm install themselves.
+node_modules/
+
+# ── LOG FILES ────────────────────────────────────────────────
+# These are generated automatically and not needed in GitHub.
+logs/
+*.log
+npm-debug.log*
+
+# ── OS GENERATED FILES ───────────────────────────────────────
+# Files created by Windows, Mac, and Linux operating systems.
+# They serve no purpose in the project repository.
+.DS_Store           # Mac
+Thumbs.db           # Windows
+Desktop.ini         # Windows
+
+# ── EDITOR FILES ─────────────────────────────────────────────
+# Settings files created by code editors like VS Code.
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# ── BUILD / DIST FOLDERS ─────────────────────────────────────
+dist/
+build/
+
+# ── TEMPORARY FILES ──────────────────────────────────────────
+*.tmp
+*.temp
+*.swp

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IDSP Certificate of Completion</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Sora:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: #F4F7F5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .page-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .btn {
+    padding: 12px 28px;
+    border-radius: 50px;
+    border: none;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-print { background: #0D1B2A; color: #fff; }
+  .btn-print:hover { background: #1a2f45; }
+  .btn-back  { background: #fff; color: #0D1B2A; border: 2px solid #DDE3E8; }
+  .btn-back:hover  { border-color: #00C896; color: #00C896; }
+
+  /* ── CERTIFICATE ─────────────────────────────────── */
+  .certificate {
+    width: 900px;
+    max-width: 100%;
+    background: #fff;
+    border: 3px solid #0D1B2A;
+    border-radius: 4px;
+    padding: 60px 70px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+
+  /* Decorative corner borders */
+  .certificate::before,
+  .certificate::after {
+    content: '';
+    position: absolute;
+    width: 60px; height: 60px;
+    border-color: #00C896;
+    border-style: solid;
+  }
+  .certificate::before {
+    top: 12px; left: 12px;
+    border-width: 3px 0 0 3px;
+  }
+  .certificate::after {
+    bottom: 12px; right: 12px;
+    border-width: 0 3px 3px 0;
+  }
+
+  .cert-inner {
+    border: 1px solid #EEF2F5;
+    padding: 50px;
+    text-align: center;
+  }
+
+  .cert-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .cert-logo-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #00C896;
+  }
+
+  .cert-platform-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0D1B2A;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .cert-ribbon {
+    display: inline-block;
+    background: #0D1B2A;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 6px 24px;
+    border-radius: 2px;
+    margin-bottom: 28px;
+  }
+
+  .cert-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: #0D1B2A;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .cert-subtitle {
+    font-size: 0.85rem;
+    color: #7A90A0;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+  }
+
+  .cert-presented {
+    font-size: 0.9rem;
+    color: #7A90A0;
+    margin-bottom: 12px;
+  }
+
+  .cert-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: #00C896;
+    border-bottom: 2px solid #EEF2F5;
+    display: inline-block;
+    padding-bottom: 8px;
+    margin-bottom: 28px;
+    min-width: 300px;
+  }
+
+  .cert-body {
+    font-size: 0.95rem;
+    color: #2D4158;
+    line-height: 1.8;
+    max-width: 540px;
+    margin: 0 auto 32px;
+  }
+
+  .cert-course {
+    font-weight: 700;
+    color: #0D1B2A;
+    font-style: italic;
+  }
+
+  .cert-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 28px 0;
+  }
+  .cert-divider::before,
+  .cert-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #EEF2F5;
+  }
+  .cert-divider-icon { color: #00C896; font-size: 1.2rem; }
+
+  .cert-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 40px;
+  }
+
+  .cert-sign-block { text-align: center; }
+  .cert-sign-line {
+    width: 160px;
+    height: 1px;
+    background: #0D1B2A;
+    margin: 0 auto 8px;
+  }
+  .cert-sign-name { font-size: 0.82rem; font-weight: 700; color: #0D1B2A; }
+  .cert-sign-title { font-size: 0.74rem; color: #7A90A0; }
+
+  .cert-seal {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    border: 3px solid #00C896;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 0.55rem; font-weight: 700;
+    color: #00C896; text-transform: uppercase;
+    letter-spacing: 0.05em; line-height: 1.4;
+    text-align: center;
+  }
+
+  .cert-code {
+    font-size: 0.72rem;
+    color: #7A90A0;
+    font-family: 'Space Mono', monospace;
+    margin-top: 24px;
+    letter-spacing: 0.05em;
+  }
+
+  .cert-date-block {
+    font-size: 0.8rem;
+    color: #7A90A0;
+    margin-top: 4px;
+  }
+
+  /* LOADING STATE */
+  .loading-state {
+    text-align: center;
+    padding: 60px;
+    color: #7A90A0;
+    font-size: 1rem;
+  }
+
+  /* PRINT STYLES */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page-actions { display: none; }
+    .certificate { box-shadow: none; border: 3px solid #0D1B2A; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-actions">
+  <button class="btn btn-back" onclick="goBack()">← Back to Platform</button>
+  <button class="btn btn-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+</div>
+
+<!-- Certificate -->
+<div class="certificate" id="certificate">
+  <div class="cert-inner">
+
+    <div class="cert-header">
+      <div class="cert-logo-dot"></div>
+      <div class="cert-platform-name">IDSP — Inclusive Digital Skills Platform</div>
+      <div class="cert-logo-dot"></div>
+    </div>
+
+    <div class="cert-ribbon">Certificate of Completion</div>
+
+    <div class="cert-title">Certificate</div>
+    <div class="cert-subtitle">of successful completion</div>
+
+    <div class="cert-presented">This is to proudly certify that</div>
+
+    <div class="cert-name" id="cert-learner-name">Loading...</div>
+
+    <div class="cert-body">
+      has successfully completed all lessons and assessments of the course
+      <br>
+      <span class="cert-course" id="cert-course-name">"Loading..."</span>
+      <br><br>
+      demonstrating commitment to developing digital skills and contributing
+      to Rwanda's digital future.
+    </div>
+
+    <div class="cert-divider">
+      <div class="cert-divider-icon">🏆</div>
+    </div>
+
+    <div class="cert-footer">
+      <div class="cert-sign-block">
+        <div class="cert-sign-line"></div>
+        <div class="cert-sign-name">IDSP Admin</div>
+        <div class="cert-sign-title">Platform Director</div>
+      </div>
+
+      <div>
+        <div class="cert-seal">
+          IDSP<br>✓<br>CERTIFIED
+        </div>
+      </div>
+
+      <div class="cert-sign-block">
+        <div class="cert-sign-line"></div>
+        <div class="cert-sign-name" id="cert-date">Date</div>
+        <div class="cert-sign-title">Date of Issue</div>
+      </div>
+    </div>
+
+    <div class="cert-code">Certificate Code: <span id="cert-code">IDSP-XXXXXXXX</span></div>
+
+  </div>
+</div>
+
+<script>
+  // ── Read URL parameters to fill in the certificate ──────────
+  // Usage: certificate.html?name=Amara+Uwase&course=Intro+to+Computers&code=IDSP-ABC12345&date=2026-01-28
+  const params = new URLSearchParams(window.location.search);
+
+  const name   = params.get('name')   || 'Learner Name';
+  const course = params.get('course') || 'Digital Skills Course';
+  const code   = params.get('code')   || 'IDSP-00000000';
+  const date   = params.get('date')   || new Date().toLocaleDateString('en-RW', { year:'numeric', month:'long', day:'numeric' });
+
+  document.getElementById('cert-learner-name').textContent = name;
+  document.getElementById('cert-course-name').textContent  = '"' + course + '"';
+  document.getElementById('cert-code').textContent         = code;
+  document.getElementById('cert-date').textContent         = date;
+
+  // ── If user came from the IDSP app, go back to it ───────────
+  function goBack() {
+    if (document.referrer && document.referrer.includes('idsp')) {
+      window.history.back();
+    } else {
+      window.location.href = 'idsp_v2.html';
+    }
+  }
+</script>
+</body>
+</html>

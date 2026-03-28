@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IDSP – Inclusive Digital Skills Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --green:#00C896;--green-dark:#009E78;--green-light:#E6FFF8;
+    --navy:#0D1B2A;--slate:#2D4158;--white:#FFFFFF;--off:#F4F7F5;
+    --muted:#7A90A0;--accent:#FFD166;--danger:#FF6B6B;
+    --radius:18px;--shadow:0 8px 40px rgba(0,0,0,0.13);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Sora',sans-serif;background:var(--off);color:var(--navy);min-height:100vh;overflow-x:hidden;}
+
+  /* ── GLOBAL LOADER ────────────────────────────────────── */
+  #global-loader{position:fixed;inset:0;background:rgba(13,27,42,0.75);z-index:9999;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    opacity:0;pointer-events:none;transition:opacity .2s;}
+  #global-loader.show{opacity:1;pointer-events:all;}
+  .spinner{width:44px;height:44px;border:4px solid rgba(255,255,255,0.2);
+    border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;}
+  .loader-msg{color:rgba(255,255,255,0.7);font-size:.9rem;font-weight:600;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ── PAGES ────────────────────────────────────────────── */
+  .page{display:none;min-height:100vh;}
+  .page.active{display:flex;flex-direction:column;}
+
+  /* ── LANDING ──────────────────────────────────────────── */
+  #landing{background:var(--navy);position:relative;overflow:hidden;}
+  .land-bg{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 60% 50% at 80% 30%,rgba(0,200,150,.18) 0%,transparent 70%),
+               radial-gradient(ellipse 40% 40% at 10% 80%,rgba(255,209,102,.10) 0%,transparent 60%);}
+  .land-bg::after{content:'';position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:32px 32px;}
+  .land-nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:28px 56px;}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--white);}
+  .logo-dot{width:10px;height:10px;border-radius:50%;background:var(--green);}
+  .land-nav-links{display:flex;gap:12px;}
+  .btn{cursor:pointer;border:none;font-family:'Sora',sans-serif;font-weight:600;border-radius:50px;transition:all .22s ease;}
+  .btn-ghost{background:transparent;color:rgba(255,255,255,.75);padding:10px 22px;font-size:.9rem;border:1.5px solid rgba(255,255,255,.2);}
+  .btn-ghost:hover{border-color:var(--green);color:var(--green);}
+  .btn-primary{background:var(--green);color:var(--navy);padding:12px 28px;font-size:.95rem;}
+  .btn-primary:hover{background:#00dda7;transform:translateY(-1px);box-shadow:0 6px 24px rgba(0,200,150,.4);}
+  .btn-accent{background:var(--accent);color:var(--navy);padding:14px 36px;font-size:1rem;}
+  .btn-accent:hover{background:#ffe291;transform:translateY(-2px);}
+  .btn-outline{background:transparent;color:var(--green);border:2px solid var(--green);padding:12px 28px;font-size:.95rem;}
+  .btn-outline:hover{background:var(--green);color:var(--navy);}
+  .btn:disabled{opacity:.6;cursor:not-allowed;transform:none!important;}
+  .land-hero{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:60px 24px 80px;gap:24px;}
+  .land-title{font-size:clamp(2.4rem,6vw,4.5rem);font-weight:800;color:var(--white);line-height:1.1;max-width:780px;}
+  .land-title span{color:var(--green);}
+  .land-sub{font-size:1.1rem;color:rgba(255,255,255,.6);max-width:520px;line-height:1.7;}
+  .land-cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+  .land-stats{position:relative;z-index:2;display:flex;justify-content:center;
+    border-top:1px solid rgba(255,255,255,.08);padding:32px 56px;}
+  .stat{flex:1;max-width:200px;text-align:center;padding:0 24px;border-right:1px solid rgba(255,255,255,.08);}
+  .stat:last-child{border-right:none;}
+  .stat-num{font-size:2rem;font-weight:800;color:var(--green);font-family:'Space Mono',monospace;}
+  .stat-label{font-size:.8rem;color:rgba(255,255,255,.45);margin-top:4px;}
+
+  /* ── AUTH ────────────────────────────────────────────── */
+  .auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;background:var(--off);padding:40px 20px;}
+  .auth-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);
+    width:100%;max-width:460px;padding:48px 44px;animation:fadeUp .4s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+  .auth-heading{font-size:1.7rem;font-weight:800;color:var(--navy);margin-top:20px;margin-bottom:6px;}
+  .auth-sub{font-size:.9rem;color:var(--muted);}
+  .form-group{margin-bottom:20px;}
+  .form-label{display:block;font-size:.82rem;font-weight:600;color:var(--slate);margin-bottom:7px;}
+  .form-input{width:100%;padding:13px 16px;border:1.5px solid #DDE3E8;border-radius:12px;
+    font-family:'Sora',sans-serif;font-size:.95rem;color:var(--navy);background:var(--off);
+    transition:border .2s;outline:none;}
+  .form-input:focus{border-color:var(--green);background:var(--white);}
+  .form-input.error-field{border-color:var(--danger);}
+  .form-select{appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%237A90A0' d='M8 10L3 5h10z'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;background-size:14px;}
+  .btn-full{width:100%;padding:14px;font-size:1rem;border-radius:12px;}
+  .auth-footer{text-align:center;margin-top:24px;font-size:.88rem;color:var(--muted);}
+  .auth-footer a{color:var(--green);font-weight:600;cursor:pointer;text-decoration:none;}
+  .auth-footer a:hover{text-decoration:underline;}
+  .form-row{display:flex;gap:14px;}
+  .form-row .form-group{flex:1;}
+  .api-error{background:#FFF0F0;border:1px solid #FFCCCC;border-radius:10px;
+    padding:12px 16px;font-size:.88rem;color:#A00;margin-bottom:18px;display:none;}
+  .api-error.show{display:block;}
+
+  /* ── APP SHELL ───────────────────────────────────────── */
+  #app{background:var(--off);flex-direction:row;}
+  .sidebar{width:270px;min-height:100vh;background:var(--navy);display:flex;flex-direction:column;
+    position:fixed;top:0;left:0;bottom:0;z-index:100;}
+  .sidebar-logo{padding:28px 28px 20px;border-bottom:1px solid rgba(255,255,255,.06);}
+  .sidebar-logo .logo{color:var(--white);}
+  .sidebar-nav{flex:1;padding:20px 16px;display:flex;flex-direction:column;gap:4px;}
+  .nav-item{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:12px;
+    color:rgba(255,255,255,.55);font-size:.9rem;font-weight:600;cursor:pointer;transition:all .18s;
+    border:none;background:none;width:100%;text-align:left;font-family:'Sora',sans-serif;}
+  .nav-item:hover{background:rgba(255,255,255,.06);color:var(--white);}
+  .nav-item.active{background:rgba(0,200,150,.15);color:var(--green);}
+  .nav-icon{width:20px;text-align:center;font-size:1.1rem;}
+  .sidebar-footer{padding:20px 16px;border-top:1px solid rgba(255,255,255,.06);}
+  .user-chip{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);}
+  .user-avatar{width:38px;height:38px;border-radius:50%;background:var(--green);display:flex;
+    align-items:center;justify-content:center;font-weight:700;color:var(--navy);font-size:.9rem;flex-shrink:0;}
+  .user-name{font-size:.85rem;font-weight:700;color:var(--white);}
+  .user-role{font-size:.75rem;color:var(--muted);}
+  .main-content{margin-left:270px;flex:1;padding:40px 44px;min-height:100vh;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;}
+  .topbar-left h2{font-size:1.7rem;font-weight:800;color:var(--navy);}
+  .topbar-left p{font-size:.9rem;color:var(--muted);margin-top:3px;}
+  .topbar-right{display:flex;gap:12px;align-items:center;}
+  .notif-btn{width:42px;height:42px;border-radius:50%;background:var(--white);border:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.07);
+    font-size:1.1rem;transition:transform .18s;position:relative;}
+  .notif-btn:hover{transform:scale(1.08);}
+  .notif-badge{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;
+    background:var(--danger);border:2px solid var(--white);display:none;}
+  .notif-badge.show{display:block;}
+
+  /* ── CARDS ───────────────────────────────────────────── */
+  .card{background:var(--white);border-radius:var(--radius);box-shadow:0 2px 16px rgba(0,0,0,.06);padding:28px;}
+
+  /* ── DASHBOARD ───────────────────────────────────────── */
+  .dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px;}
+  .stat-card{background:var(--white);border-radius:var(--radius);padding:24px 22px;
+    box-shadow:0 2px 14px rgba(0,0,0,.06);position:relative;overflow:hidden;}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;}
+  .stat-card.green::before{background:var(--green);}
+  .stat-card.gold::before{background:var(--accent);}
+  .stat-card.blue::before{background:#5B8DEF;}
+  .stat-card.red::before{background:var(--danger);}
+  .sc-icon{font-size:1.6rem;margin-bottom:12px;}
+  .sc-val{font-size:2rem;font-weight:800;color:var(--navy);font-family:'Space Mono',monospace;}
+  .sc-label{font-size:.8rem;color:var(--muted);margin-top:4px;}
+  .dash-bottom{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  .section-title{font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:20px;}
+  .course-item{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #EEF2F5;}
+  .course-item:last-child{border-bottom:none;}
+  .ci-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+  .ci-icon.teal{background:#E6FFF8;} .ci-icon.gold{background:#FFF8E6;} .ci-icon.blue{background:#EEF3FF;}
+  .ci-info{flex:1;}
+  .ci-name{font-size:.88rem;font-weight:600;color:var(--navy);}
+  .ci-meta{font-size:.78rem;color:var(--muted);margin-top:2px;}
+  .progress-bar-wrap{height:6px;background:#EEF2F5;border-radius:10px;margin-top:7px;}
+  .progress-bar{height:100%;border-radius:10px;background:var(--green);transition:width .5s ease;}
+  .ci-pct{font-size:.8rem;font-weight:700;color:var(--green);min-width:36px;text-align:right;}
+  .badge-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .badge-item{display:flex;align-items:center;gap:12px;background:var(--off);border-radius:12px;padding:12px 14px;}
+  .badge-icon{font-size:1.8rem;}
+  .badge-name{font-size:.82rem;font-weight:700;color:var(--navy);}
+  .badge-desc{font-size:.72rem;color:var(--muted);}
+
+  /* ── COURSES ─────────────────────────────────────────── */
+  .courses-filter{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap;}
+  .filter-btn{padding:9px 20px;border-radius:50px;background:var(--white);border:1.5px solid #DDE3E8;
+    font-family:'Sora',sans-serif;font-size:.85rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .18s;}
+  .filter-btn:hover,.filter-btn.active{background:var(--navy);color:var(--white);border-color:var(--navy);}
+  .courses-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .course-card{background:var(--white);border-radius:var(--radius);overflow:hidden;
+    box-shadow:0 2px 14px rgba(0,0,0,.06);transition:transform .22s,box-shadow .22s;cursor:pointer;}
+  .course-card:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,0,0,.1);}
+  .cc-thumb{height:140px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;}
+  .cc-thumb.teal{background:linear-gradient(135deg,#E6FFF8,#B2F5E8);}
+  .cc-thumb.gold{background:linear-gradient(135deg,#FFF8E6,#FFE4A0);}
+  .cc-thumb.blue{background:linear-gradient(135deg,#EEF3FF,#C7D9FF);}
+  .cc-thumb.pink{background:linear-gradient(135deg,#FFF0F5,#FFD1E3);}
+  .cc-thumb.purple{background:linear-gradient(135deg,#F3EEFF,#DDD0FF);}
+  .cc-thumb.mint{background:linear-gradient(135deg,#EDFFF8,#C0FFEC);}
+  .cc-body{padding:20px;}
+  .cc-level{display:inline-block;font-size:.7rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:.07em;padding:3px 10px;border-radius:50px;margin-bottom:8px;}
+  .cc-level.beginner{background:#E6FFF8;color:var(--green-dark);}
+  .cc-level.intermediate{background:#FFF8E6;color:#B08000;}
+  .cc-level.advanced{background:#EEF3FF;color:#3B5FBB;}
+  .cc-title{font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:6px;}
+  .cc-desc{font-size:.82rem;color:var(--muted);line-height:1.5;margin-bottom:14px;}
+  .cc-meta{display:flex;gap:14px;font-size:.78rem;color:var(--muted);}
+  .cc-footer{padding:16px 20px;border-top:1px solid #EEF2F5;display:flex;align-items:center;justify-content:space-between;}
+  .enrolled-badge{font-size:.78rem;font-weight:700;color:var(--green);}
+  .btn-sm{padding:10px 20px;font-size:.88rem;border-radius:10px;}
+
+  /* ── QUIZ ───────────────────────────────────────────── */
+  .quiz-wrap{max-width:680px;margin:0 auto;}
+  .quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+  .quiz-progress-wrap{flex:1;margin:0 24px;}
+  .quiz-bar{height:8px;background:#EEF2F5;border-radius:10px;}
+  .quiz-bar-fill{height:100%;border-radius:10px;background:var(--green);transition:width .4s ease;}
+  .quiz-card{background:var(--white);border-radius:var(--radius);padding:40px;box-shadow:var(--shadow);}
+  .q-num{font-size:.8rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+  .q-text{font-size:1.2rem;font-weight:700;color:var(--navy);line-height:1.5;margin-bottom:28px;}
+  .q-options{display:flex;flex-direction:column;gap:12px;}
+  .q-option{padding:16px 20px;border-radius:12px;border:2px solid #DDE3E8;background:var(--off);
+    font-family:'Sora',sans-serif;font-size:.95rem;color:var(--navy);font-weight:600;
+    cursor:pointer;transition:all .18s;text-align:left;display:flex;align-items:center;gap:14px;}
+  .q-option:hover{border-color:var(--green);background:var(--green-light);}
+  .q-option.selected{border-color:var(--green);background:var(--green-light);color:var(--green-dark);}
+  .q-option.correct{border-color:var(--green);background:#D4FFF3;color:#006B55;}
+  .q-option.wrong{border-color:var(--danger);background:#FFE8E8;color:#A00;}
+  .q-opt-letter{width:28px;height:28px;border-radius:50%;background:#DDE3E8;display:flex;
+    align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0;transition:all .18s;}
+  .q-option.selected .q-opt-letter{background:var(--green);color:var(--white);}
+  .quiz-actions{display:flex;justify-content:flex-end;margin-top:28px;}
+  .score-card{background:var(--white);border-radius:var(--radius);padding:52px;box-shadow:var(--shadow);
+    text-align:center;max-width:500px;margin:0 auto;animation:fadeUp .5s ease;}
+  .score-circle{width:130px;height:130px;border-radius:50%;
+    background:conic-gradient(var(--green) 0%,var(--green) var(--pct),#EEF2F5 var(--pct),#EEF2F5 100%);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 24px;position:relative;}
+  .score-circle-inner{width:98px;height:98px;border-radius:50%;background:var(--white);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;}
+  .score-num{font-size:1.8rem;font-weight:800;color:var(--navy);font-family:'Space Mono',monospace;}
+  .score-denom{font-size:.8rem;color:var(--muted);}
+
+  /* ── ADMIN ───────────────────────────────────────────── */
+  .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px;}
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;}
+  th{text-align:left;padding:12px 16px;font-size:.75rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:.06em;color:var(--muted);border-bottom:2px solid #EEF2F5;}
+  td{padding:14px 16px;font-size:.88rem;color:var(--navy);border-bottom:1px solid #EEF2F5;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:var(--off);}
+  .td-badge{display:inline-block;padding:3px 10px;border-radius:50px;font-size:.74rem;font-weight:700;}
+  .td-badge.active{background:#E6FFF8;color:var(--green-dark);}
+  .td-badge.inactive{background:#F5F5F5;color:var(--muted);}
+  .td-badge.admin{background:#EEF3FF;color:#3B5FBB;}
+  .icon-btn{background:none;border:none;cursor:pointer;font-size:1rem;padding:4px 8px;border-radius:6px;transition:background .15s;}
+  .icon-btn:hover{background:var(--off);}
+
+  /* ── PROGRESS ───────────────────────────────────────── */
+  .progress-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:28px;}
+  .progress-course-card{background:var(--white);border-radius:var(--radius);padding:24px;box-shadow:0 2px 14px rgba(0,0,0,.06);}
+  .pcc-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+  .pcc-icon{font-size:1.8rem;}
+  .pcc-title{font-size:.95rem;font-weight:700;color:var(--navy);}
+  .pcc-status{font-size:.78rem;color:var(--muted);}
+  .pcc-pct{font-size:2.2rem;font-weight:800;font-family:'Space Mono',monospace;color:var(--navy);margin-bottom:10px;}
+
+  /* ── LESSONS ───────────────────────────────────────── */
+  .lesson-layout{display:grid;grid-template-columns:280px 1fr;gap:28px;}
+  .lesson-sidebar{position:sticky;top:20px;}
+  .lesson-nav-list{list-style:none;}
+  .lesson-nav-item{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:10px;
+    cursor:pointer;font-size:.88rem;font-weight:600;color:var(--muted);transition:all .18s;}
+  .lesson-nav-item:hover{background:var(--off);color:var(--navy);}
+  .lesson-nav-item.active{background:var(--green-light);color:var(--green-dark);}
+  .lesson-nav-item.done{color:var(--green);}
+  .lesson-check{width:20px;height:20px;border-radius:50%;border:2px solid #DDE3E8;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:.65rem;}
+  .lesson-nav-item.done .lesson-check{background:var(--green);border-color:var(--green);color:white;}
+  .lesson-nav-item.active .lesson-check{border-color:var(--green);}
+  .lesson-content-card{background:var(--white);border-radius:var(--radius);padding:40px;box-shadow:0 2px 16px rgba(0,0,0,.06);}
+  .lesson-content-card h1{font-size:1.5rem;font-weight:800;color:var(--navy);margin-bottom:6px;}
+  .lesson-content-card p{font-size:.95rem;color:var(--slate);line-height:1.75;margin-bottom:16px;}
+  .lesson-content-card h3{font-size:1.1rem;font-weight:700;color:var(--navy);margin-bottom:10px;margin-top:28px;}
+  .lesson-body-text{white-space:pre-wrap;font-size:.95rem;line-height:1.8;color:var(--slate);}
+  .lesson-video-placeholder{background:var(--navy);border-radius:12px;height:220px;
+    display:flex;align-items:center;justify-content:center;margin-bottom:28px;
+    color:var(--white);font-size:3.5rem;cursor:pointer;position:relative;overflow:hidden;}
+  .lesson-video-placeholder::before{content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg,rgba(0,200,150,0.2),transparent);}
+  .tip-box{background:var(--green-light);border-left:4px solid var(--green);
+    border-radius:0 12px 12px 0;padding:16px 20px;margin:20px 0;}
+  .tip-box strong{color:var(--green-dark);}
+  .tip-box p{margin:0;color:var(--navy);font-size:.9rem;}
+
+  /* ── HELP ─────────────────────────────────────────── */
+  .help-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .faq-item{background:var(--white);border-radius:var(--radius);padding:22px 24px;
+    box-shadow:0 2px 10px rgba(0,0,0,.05);cursor:pointer;transition:box-shadow .18s;}
+  .faq-item:hover{box-shadow:0 6px 20px rgba(0,0,0,.1);}
+  .faq-q{font-size:.95rem;font-weight:700;color:var(--navy);display:flex;justify-content:space-between;align-items:center;}
+  .faq-a{font-size:.88rem;color:var(--muted);line-height:1.6;margin-top:12px;display:none;}
+  .faq-item.open .faq-a{display:block;}
+
+  /* ── NOTIFICATIONS PANEL ─────────────────────────── */
+  .notif-panel{position:fixed;top:0;right:0;bottom:0;width:340px;background:var(--white);
+    box-shadow:-8px 0 40px rgba(0,0,0,.12);z-index:200;transform:translateX(100%);
+    transition:transform .3s ease;display:flex;flex-direction:column;}
+  .notif-panel.open{transform:translateX(0);}
+  .notif-header{padding:28px 24px 20px;border-bottom:1px solid #EEF2F5;
+    display:flex;align-items:center;justify-content:space-between;}
+  .notif-header h3{font-size:1.1rem;font-weight:800;color:var(--navy);}
+  .notif-list{flex:1;overflow-y:auto;padding:16px;}
+  .notif-item{display:flex;gap:14px;padding:14px;border-radius:12px;background:var(--off);margin-bottom:10px;}
+  .notif-item.unread{background:var(--green-light);}
+  .notif-dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:5px;}
+  .notif-item:not(.unread) .notif-dot{background:#CCC;}
+  .notif-msg{font-size:.85rem;color:var(--navy);line-height:1.5;}
+  .notif-time{font-size:.75rem;color:var(--muted);margin-top:4px;}
+
+  /* ── MODAL ──────────────────────────────────────── */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;
+    align-items:center;justify-content:center;z-index:500;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:var(--white);border-radius:var(--radius);padding:40px;width:90%;max-width:480px;
+    box-shadow:var(--shadow);transform:scale(.95);transition:transform .2s;}
+  .modal-overlay.open .modal{transform:scale(1);}
+  .modal-title{font-size:1.3rem;font-weight:800;color:var(--navy);margin-bottom:8px;}
+  .modal-sub{font-size:.88rem;color:var(--muted);margin-bottom:24px;}
+  .modal-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:24px;}
+
+  /* ── TOAST ───────────────────────────────────────── */
+  #toast{position:fixed;bottom:32px;right:32px;z-index:9999;background:var(--navy);color:var(--white);
+    padding:14px 22px;border-radius:12px;font-size:.9rem;font-weight:600;
+    box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;
+    transform:translateY(80px);opacity:0;transition:all .3s ease;pointer-events:none;}
+  #toast.show{transform:translateY(0);opacity:1;}
+
+  /* ── EMPTY STATE ─────────────────────────────────── */
+  .empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+  .empty-state .empty-icon{font-size:3rem;margin-bottom:16px;}
+  .empty-state h3{font-size:1.1rem;font-weight:700;color:var(--navy);margin-bottom:8px;}
+  .empty-state p{font-size:.9rem;line-height:1.6;}
+
+  .hidden{display:none!important;}
+
+  /* ── RESPONSIVE ──────────────────────────────────── */
+  @media(max-width:1100px){
+    .dash-grid{grid-template-columns:repeat(2,1fr);}
+    .courses-grid{grid-template-columns:repeat(2,1fr);}
+    .progress-cards{grid-template-columns:repeat(2,1fr);}
+  }
+  @media(max-width:800px){
+    .sidebar{display:none;}
+    .main-content{margin-left:0;padding:24px 20px;}
+    .dash-bottom,.admin-grid,.help-grid,.lesson-layout{grid-template-columns:1fr;}
+    .land-nav{padding:20px 24px;}
+    .land-stats{flex-wrap:wrap;padding:24px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- GLOBAL LOADER -->
+<div id="global-loader">
+  <div class="spinner"></div>
+  <div class="loader-msg" id="loader-msg">Loading...</div>
+</div>
+
+<!-- ═══════════ LANDING PAGE ═══════════ -->
+<div id="landing" class="page active">
+  <div class="land-bg"></div>
+  <nav class="land-nav">
+    <div class="logo"><div class="logo-dot"></div> IDSP</div>
+    <div class="land-nav-links">
+      <button class="btn btn-ghost" onclick="showPage('login')">Sign In</button>
+      <button class="btn btn-primary" onclick="showPage('register')">Get Started</button>
+    </div>
+  </nav>
+  <div class="land-hero">
+    <h1 class="land-title">Learn Digital Skills.<br><span>No Experience Needed.</span></h1>
+    <p class="land-sub">Simple, guided lessons for seniors, youth, and anyone ready to join Rwanda's digital future — in English or Kinyarwanda.</p>
+    <div class="land-cta">
+      <button class="btn btn-accent" onclick="showPage('register')">Start Learning Free →</button>
+      <button class="btn btn-ghost" onclick="showPage('login')">I already have an account</button>
+    </div>
+  </div>
+  <div class="land-stats">
+    <div class="stat">
+      <div class="stat-num" id="stat-learners">0</div>
+      <div class="stat-label">Learners enrolled</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-courses">0</div>
+      <div class="stat-label">Free courses</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">2</div>
+      <div class="stat-label">Languages supported</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">99%</div>
+      <div class="stat-label">Platform uptime</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ REGISTER PAGE ═══════════ -->
+<div id="register" class="page">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="logo" style="color:var(--navy)"><div class="logo-dot"></div> IDSP</div>
+      <h2 class="auth-heading">Create your account</h2>
+      <p class="auth-sub">Free to join. No computer experience needed.</p>
+      <div style="margin-top:24px;">
+        <div id="reg-error" class="api-error"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input class="form-input" type="text" placeholder="e.g. Amara" id="reg-fname"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input class="form-input" type="text" placeholder="e.g. Uwase" id="reg-lname"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email or Phone Number</label>
+          <input class="form-input" type="text" placeholder="email@example.com or +250..." id="reg-contact"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" placeholder="At least 6 characters" id="reg-pass"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Age Group</label>
+          <select class="form-input form-select" id="reg-age">
+            <option value="">Select your age group</option>
+            <option value="under_18">Under 18</option>
+            <option value="18_35">18–35 (Youth)</option>
+            <option value="36_59">36–59</option>
+            <option value="60_plus">60+ (Senior)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Preferred Language</label>
+          <select class="form-input form-select" id="reg-lang">
+            <option value="en">English</option>
+            <option value="rw">Kinyarwanda</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-full" id="reg-btn" onclick="doRegister()">Create Account</button>
+        <p class="auth-footer">Already have an account? <a onclick="showPage('login')">Sign in here</a></p>
+        <p class="auth-footer" style="margin-top:8px;"><a onclick="showPage('landing')">← Back to home</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ LOGIN PAGE ═══════════ -->
+<div id="login" class="page">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="logo" style="color:var(--navy)"><div class="logo-dot"></div> IDSP</div>
+      <h2 class="auth-heading">Welcome back</h2>
+      <p class="auth-sub">Sign in to continue your learning journey.</p>
+      <div style="margin-top:24px;">
+        <div id="login-error" class="api-error"></div>
+        <div class="form-group">
+          <label class="form-label">Email or Phone</label>
+          <input class="form-input" type="text" placeholder="Enter email or phone" id="login-contact"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" placeholder="Enter password" id="login-pass"/>
+        </div>
+        <p style="text-align:right;font-size:.85rem;margin-bottom:20px;">
+          <a onclick="showModal('resetModal')" style="color:var(--green);cursor:pointer;font-weight:600;">Forgot password?</a>
+        </p>
+        <button class="btn btn-primary btn-full" id="login-btn" onclick="doLogin()">Sign In</button>
+        <div style="margin:20px 0;text-align:center;font-size:.85rem;color:var(--muted);">or sign in as</div>
+        <button class="btn btn-outline btn-full" style="border-radius:12px;" onclick="doAdminLogin()">🔐 Administrator</button>
+        <p class="auth-footer">Don't have an account? <a onclick="showPage('register')">Create one free</a></p>
+        <p class="auth-footer" style="margin-top:8px;"><a onclick="showPage('landing')">← Back to home</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MAIN APP ═══════════ -->
+<div id="app" class="page">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo"><div class="logo-dot"></div> IDSP</div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <button class="nav-item active" onclick="switchTab('dashboard',this)"><span class="nav-icon">🏠</span> Dashboard</button>
+      <button class="nav-item" onclick="switchTab('courses',this)"><span class="nav-icon">📚</span> Courses</button>
+      <button class="nav-item" onclick="switchTab('lessons',this)"><span class="nav-icon">▶️</span> My Lessons</button>
+      <button class="nav-item" onclick="switchTab('progress',this)"><span class="nav-icon">📈</span> My Progress</button>
+      <button class="nav-item" onclick="switchTab('quiz',this)"><span class="nav-icon">✏️</span> Quiz</button>
+      <button class="nav-item hidden" id="admin-nav-btn" onclick="switchTab('admin',this)"><span class="nav-icon">⚙️</span> Admin Panel</button>
+      <button class="nav-item" onclick="switchTab('help',this)"><span class="nav-icon">❓</span> Help & FAQ</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div>
+          <div class="user-name" id="user-disp-name">Loading...</div>
+          <div class="user-role" id="user-disp-role">Learner</div>
+        </div>
+      </div>
+      <button class="nav-item" style="margin-top:8px;" onclick="doLogout()"><span class="nav-icon">🚪</span> Log Out</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2 id="tab-title">Dashboard</h2>
+        <p id="tab-sub">Welcome back, keep learning!</p>
+      </div>
+      <div class="topbar-right">
+        <button class="notif-btn" onclick="toggleNotif()" title="Notifications">
+          🔔<div class="notif-badge" id="notif-badge"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD TAB -->
+    <div id="tab-dashboard">
+      <div class="dash-grid">
+        <div class="stat-card green"><div class="sc-icon">📖</div><div class="sc-val" id="d-enrolled">—</div><div class="sc-label">Courses Enrolled</div></div>
+        <div class="stat-card gold"><div class="sc-icon">✅</div><div class="sc-val" id="d-lessons">—</div><div class="sc-label">Lessons Completed</div></div>
+        <div class="stat-card blue"><div class="sc-icon">🎯</div><div class="sc-val" id="d-score">—</div><div class="sc-label">Avg. Quiz Score</div></div>
+        <div class="stat-card red"><div class="sc-icon">🏆</div><div class="sc-val" id="d-certs">—</div><div class="sc-label">Certificates Earned</div></div>
+      </div>
+      <div class="dash-bottom">
+        <div class="card">
+          <div class="section-title">📚 Learning Progress</div>
+          <div id="dash-progress-list"><div class="empty-state"><div class="empty-icon">📖</div><h3>No courses yet</h3><p>Enrol in a course to see your progress here.</p></div></div>
+        </div>
+        <div class="card">
+          <div class="section-title">🏅 Achievements</div>
+          <div class="badge-grid">
+            <div class="badge-item"><div class="badge-icon">🥇</div><div><div class="badge-name">First Steps</div><div class="badge-desc">Complete first lesson</div></div></div>
+            <div class="badge-item"><div class="badge-icon">🔥</div><div><div class="badge-name">7-Day Streak</div><div class="badge-desc">Learn 7 days in a row</div></div></div>
+            <div class="badge-item"><div class="badge-icon">💬</div><div><div class="badge-name">Communicator</div><div class="badge-desc">Finish email course</div></div></div>
+            <div class="badge-item" style="opacity:.4;"><div class="badge-icon">🌟</div><div><div class="badge-name">Quiz Master</div><div class="badge-desc">Score 90%+ on quiz</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COURSES TAB -->
+    <div id="tab-courses" class="hidden">
+      <div class="courses-filter">
+        <button class="filter-btn active" onclick="filterCourses('all',this)">All Courses</button>
+        <button class="filter-btn" onclick="filterCourses('beginner',this)">Beginner</button>
+        <button class="filter-btn" onclick="filterCourses('intermediate',this)">Intermediate</button>
+        <button class="filter-btn" onclick="filterCourses('advanced',this)">Advanced</button>
+      </div>
+      <div class="courses-grid" id="courses-grid">
+        <div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">📚</div><h3>Loading courses...</h3></div>
+      </div>
+    </div>
+
+    <!-- LESSONS TAB -->
+    <div id="tab-lessons" class="hidden">
+      <div class="lesson-layout">
+        <div class="lesson-sidebar card" style="padding:20px;">
+          <div class="section-title" style="margin-bottom:16px;" id="lesson-course-title">Select a Course</div>
+          <ul class="lesson-nav-list" id="lesson-nav-list">
+            <li style="padding:16px;color:var(--muted);font-size:.88rem;">Enrol in a course and open it to see lessons here.</li>
+          </ul>
+        </div>
+        <div class="lesson-content-card" id="lesson-content">
+          <div class="empty-state">
+            <div class="empty-icon">▶️</div>
+            <h3>No lesson selected</h3>
+            <p>Choose a lesson from the list on the left to start learning.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRESS TAB -->
+    <div id="tab-progress" class="hidden">
+      <div class="progress-cards" id="progress-cards">
+        <div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">📈</div><h3>No progress yet</h3><p>Enrol in courses and complete lessons to track your progress.</p></div>
+      </div>
+      <div class="card">
+        <div class="section-title">📝 Quiz History</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Quiz</th><th>Course</th><th>Score</th><th>Result</th><th>Date</th></tr></thead>
+            <tbody id="quiz-history-body"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">No quizzes taken yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ TAB -->
+    <div id="tab-quiz" class="hidden">
+      <div class="quiz-wrap" id="quiz-container">
+        <div class="empty-state"><div class="empty-icon">✏️</div><h3>No quiz loaded</h3><p>Open a course and click "Take Quiz" to start.</p></div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB -->
+    <div id="tab-admin" class="hidden">
+      <div class="dash-grid" style="margin-bottom:28px;">
+        <div class="stat-card green"><div class="sc-icon">👤</div><div class="sc-val" id="a-users">—</div><div class="sc-label">Total Users</div></div>
+        <div class="stat-card gold"><div class="sc-icon">📖</div><div class="sc-val" id="a-courses">—</div><div class="sc-label">Published Courses</div></div>
+        <div class="stat-card blue"><div class="sc-icon">✏️</div><div class="sc-val" id="a-quizzes">—</div><div class="sc-label">Quizzes Completed</div></div>
+        <div class="stat-card red"><div class="sc-icon">🏆</div><div class="sc-val" id="a-certs">—</div><div class="sc-label">Certificates Issued</div></div>
+      </div>
+      <div class="admin-grid">
+        <div class="card">
+          <div class="section-title">👥 User Management</div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Name</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="admin-users-body"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px;">Loading users...</td></tr></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">📚 Content Management</div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Course</th><th>Lessons</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="admin-courses-body"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px;">Loading courses...</td></tr></tbody></table>
+          </div>
+          <div style="margin-top:18px;">
+            <button class="btn btn-primary btn-sm" onclick="showModal('addCourseModal')">+ Add New Course</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HELP TAB -->
+    <div id="tab-help" class="hidden">
+      <div style="margin-bottom:28px;">
+        <input class="form-input" style="max-width:480px;" placeholder="🔍 Search for help..." oninput="filterFAQ(this.value)"/>
+      </div>
+      <div class="help-grid" id="faq-list">
+        <div class="faq-item" onclick="toggleFaq(this)"><div class="faq-q">How do I register for a course? <span>+</span></div><div class="faq-a">Go to the "Courses" tab, find the course you want, and click "Enroll Free". You will be added to the course immediately.</div></div>
+        <div class="faq-item" onclick="toggleFaq(this)"><div class="faq-q">Can I use the platform in Kinyarwanda? <span>+</span></div><div class="faq-a">Yes! You can select Kinyarwanda when creating your account. All courses support both languages.</div></div>
+        <div class="faq-item" onclick="toggleFaq(this)"><div class="faq-q">I forgot my password. What do I do? <span>+</span></div><div class="faq-a">On the login screen, click "Forgot password?" and enter your email or phone. You will receive a reset link.</div></div>
+        <div class="faq-item" onclick="toggleFaq(this)"><div class="faq-q">How are quizzes graded? <span>+</span></div><div class="faq-a">Each quiz shows your score immediately. 60% or above is a pass. You can retake quizzes as many times as you like.</div></div>
+        <div class="faq-item" onclick="toggleFaq(this)"><div class="faq-q">Do I get a certificate when I finish? <span>+</span></div><div class="faq-a">Yes! After completing all lessons and passing the final quiz, a certificate is automatically generated and available to download.</div></div>
+        <div class="faq-item" onclick="toggleFaq(this)"><div class="faq-q">Does it work on a low internet connection? <span>+</span></div><div class="faq-a">Yes. The platform is designed for low bandwidth. Text lessons load instantly. Videos are in low-resolution mode.</div></div>
+      </div>
+      <div class="card" style="margin-top:24px;text-align:center;padding:40px;">
+        <div style="font-size:2.5rem;margin-bottom:12px;">📞</div>
+        <div style="font-size:1.1rem;font-weight:800;color:var(--navy);margin-bottom:8px;">Need more help?</div>
+        <p style="color:var(--muted);max-width:400px;margin:0 auto 20px;">Our support team is available Monday–Friday, 8am–5pm (EAT).</p>
+        <button class="btn btn-primary" onclick="showToast('📧 Support message sent! We will respond within 24 hours.')">Contact Support</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-header">
+    <h3>🔔 Notifications</h3>
+    <button class="icon-btn" onclick="toggleNotif()">✕</button>
+  </div>
+  <div class="notif-list" id="notif-list">
+    <div style="text-align:center;padding:32px;color:var(--muted);">Loading notifications...</div>
+  </div>
+</div>
+
+<!-- RESET PASSWORD MODAL -->
+<div class="modal-overlay" id="resetModal" onclick="closeModal('resetModal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">🔑 Reset Password</div>
+    <div class="modal-sub">Enter your registered email or phone and we'll send a reset link.</div>
+    <div id="reset-error" class="api-error"></div>
+    <div class="form-group"><label class="form-label">Email or Phone</label><input class="form-input" placeholder="Enter email or phone" id="reset-contact"/></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('resetModal')" style="color:var(--navy);border:1.5px solid #DDE3E8;">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="doForgotPassword()">Send Reset Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD COURSE MODAL -->
+<div class="modal-overlay" id="addCourseModal" onclick="closeModal('addCourseModal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">📚 Add New Course</div>
+    <div class="modal-sub">Fill in the details to create a new course.</div>
+    <div class="form-group"><label class="form-label">Course Title</label><input class="form-input" placeholder="e.g. Online Government Services" id="new-course-title"/></div>
+    <div class="form-group">
+      <label class="form-label">Level</label>
+      <select class="form-input form-select" id="new-course-level">
+        <option value="beginner">Beginner</option>
+        <option value="intermediate">Intermediate</option>
+        <option value="advanced">Advanced</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Description</label><input class="form-input" placeholder="Short description" id="new-course-desc"/></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('addCourseModal')" style="color:var(--navy);border:1.5px solid #DDE3E8;">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="doCreateCourse()">Save Course</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><span id="toast-msg">Done!</span></div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  CONFIGURATION
+//  Change BASE_URL to your server address when deploying.
+// ════════════════════════════════════════════════════════════
+const BASE_URL = 'http://localhost:5000/api';
+
+// ════════════════════════════════════════════════════════════
+//  API LAYER — all server communication happens here
+// ════════════════════════════════════════════════════════════
+const getToken  = ()      => localStorage.getItem('idsp_token');
+const saveToken = (t)     => localStorage.setItem('idsp_token', t);
+const saveUser  = (u)     => localStorage.setItem('idsp_user', JSON.stringify(u));
+const getUser   = ()      => JSON.parse(localStorage.getItem('idsp_user') || 'null');
+const clearSession = ()   => { localStorage.removeItem('idsp_token'); localStorage.removeItem('idsp_user'); };
+
+const api = async (endpoint, options = {}) => {
+  const token = getToken();
+  const res = await fetch(BASE_URL + endpoint, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      ...options.headers
+    }
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Something went wrong.');
+  return data;
+};
+
+// ════════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════════
+let currentUser  = null;
+let allCourses   = [];
+let currentLesson = null;
+let activeCourse  = null;
+let quizState    = { quizId: null, questions: [], current: 0, answers: {}, score: 0 };
+let toastTimer;
+
+// ════════════════════════════════════════════════════════════
+//  LOADER & TOAST
+// ════════════════════════════════════════════════════════════
+const showLoader  = (msg='Loading...') => { document.getElementById('global-loader').classList.add('show'); document.getElementById('loader-msg').textContent = msg; };
+const hideLoader  = ()                  => document.getElementById('global-loader').classList.remove('show');
+const showToast   = (msg) => {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+};
+const showModal  = (id) => document.getElementById(id).classList.add('open');
+const closeModal = (id) => document.getElementById(id).classList.remove('open');
+const showErr    = (elId, msg) => { const el = document.getElementById(elId); el.textContent = msg; el.classList.add('show'); };
+const hideErr    = (elId)      => { const el = document.getElementById(elId); el.classList.remove('show'); };
+
+// ════════════════════════════════════════════════════════════
+//  PAGE NAVIGATION
+// ════════════════════════════════════════════════════════════
+const showPage = (id) => {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+};
+
+const tabTitles = {
+  dashboard: ['Dashboard',    'Welcome back, keep learning!'],
+  courses:   ['Browse Courses','Find your next digital skill'],
+  lessons:   ['My Lessons',   'Continue where you left off'],
+  progress:  ['My Progress',  'Track your learning journey'],
+  quiz:      ['Quiz Time',    'Test what you have learned'],
+  admin:     ['Admin Panel',  'Manage users and content'],
+  help:      ['Help & FAQ',   'Find answers to your questions']
+};
+
+const switchTab = (name, btn) => {
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const [title, sub] = tabTitles[name] || ['IDSP', ''];
+  document.getElementById('tab-title').textContent = title;
+  document.getElementById('tab-sub').textContent   = sub;
+  window.scrollTo(0, 0);
+
+  // Load data when tabs are opened
+  if (name === 'dashboard')  loadDashboard();
+  if (name === 'courses')    loadCourses();
+  if (name === 'progress')   loadProgress();
+  if (name === 'admin')      loadAdmin();
+};
+
+// ════════════════════════════════════════════════════════════
+//  SESSION CHECK ON PAGE LOAD
+// ════════════════════════════════════════════════════════════
+window.addEventListener('load', async () => {
+  loadLandingStats();
+  const token = getToken();
+  const user  = getUser();
+  if (token && user) {
+    try {
+      showLoader('Restoring session...');
+      const data = await api('/auth/me');
+      currentUser = data.user;
+      saveUser(currentUser);
+      hideLoader();
+      launchApp();
+    } catch {
+      clearSession();
+      hideLoader();
+      showPage('landing');
+    }
+  }
+});
+
+// ════════════════════════════════════════════════════════════
+//  LANDING STATS — pull real numbers from backend
+// ════════════════════════════════════════════════════════════
+const loadLandingStats = async () => {
+  try {
+    const data = await api('/admin/stats');
+    document.getElementById('stat-learners').textContent = data.stats.total_users;
+    document.getElementById('stat-courses').textContent  = data.stats.total_courses;
+  } catch { /* silently fail — stats are optional on landing */ }
+};
+
+// ════════════════════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════════════════════
+const doRegister = async () => {
+  hideErr('reg-error');
+  const fname   = document.getElementById('reg-fname').value.trim();
+  const lname   = document.getElementById('reg-lname').value.trim();
+  const contact = document.getElementById('reg-contact').value.trim();
+  const pass    = document.getElementById('reg-pass').value;
+  const age     = document.getElementById('reg-age').value;
+  const lang    = document.getElementById('reg-lang').value;
+
+  if (!fname || !lname || !contact || !pass || !age) {
+    showErr('reg-error', 'Please fill in all required fields.');
+    return;
+  }
+  if (pass.length < 6) {
+    showErr('reg-error', 'Password must be at least 6 characters.');
+    return;
+  }
+
+  const isEmail = contact.includes('@');
+  const btn = document.getElementById('reg-btn');
+  btn.disabled = true;
+  btn.textContent = 'Creating account...';
+  showLoader('Creating your account...');
+
+  try {
+    const payload = { first_name: fname, last_name: lname, password: pass, age_group: age, language: lang };
+    if (isEmail) { payload.email = contact; } else { payload.phone = contact; }
+
+    const data = await api('/auth/register', { method: 'POST', body: JSON.stringify(payload) });
+    saveToken(data.token);
+    saveUser(data.user);
+    currentUser = data.user;
+    hideLoader();
+    launchApp();
+    showToast('🎉 Welcome, ' + fname + '! Your account is ready.');
+  } catch (err) {
+    hideLoader();
+    showErr('reg-error', err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Create Account';
+  }
+};
+
+const doLogin = async () => {
+  hideErr('login-error');
+  const contact = document.getElementById('login-contact').value.trim();
+  const pass    = document.getElementById('login-pass').value;
+
+  if (!contact || !pass) { showErr('login-error', 'Please enter your email/phone and password.'); return; }
+
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true;
+  btn.textContent = 'Signing in...';
+  showLoader('Signing you in...');
+
+  try {
+    const data = await api('/auth/login', { method: 'POST', body: JSON.stringify({ contact, password: pass }) });
+    saveToken(data.token);
+    saveUser(data.user);
+    currentUser = data.user;
+    hideLoader();
+    launchApp();
+    showToast('👋 Welcome back, ' + data.user.first_name + '!');
+  } catch (err) {
+    hideLoader();
+    showErr('login-error', err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Sign In';
+  }
+};
+
+const doAdminLogin = async () => {
+  document.getElementById('login-contact').value = 'admin@idsp.rw';
+  document.getElementById('login-pass').value    = 'Admin@1234';
+  await doLogin();
+};
+
+const launchApp = () => {
+  const u = currentUser;
+  document.getElementById('user-disp-name').textContent = u.first_name + ' ' + u.last_name;
+  document.getElementById('user-disp-role').textContent = u.role.charAt(0).toUpperCase() + u.role.slice(1);
+  document.getElementById('user-avatar').textContent    = u.first_name.charAt(0).toUpperCase();
+  document.getElementById('admin-nav-btn').classList.toggle('hidden', u.role !== 'admin');
+  showPage('app');
+  switchTab('dashboard', document.querySelector('#sidebar-nav .nav-item'));
+  loadNotifications();
+};
+
+const doLogout = () => {
+  clearSession();
+  currentUser = null;
+  showPage('landing');
+  loadLandingStats();
+  showToast('👋 Signed out. See you soon!');
+};
+
+const doForgotPassword = async () => {
+  hideErr('reset-error');
+  const contact = document.getElementById('reset-contact').value.trim();
+  if (!contact) { showErr('reset-error', 'Please enter your email or phone.'); return; }
+  showLoader('Sending reset link...');
+  try {
+    await api('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ contact }) });
+    hideLoader();
+    closeModal('resetModal');
+    showToast('📧 Reset link sent! Check your email or SMS.');
+  } catch (err) {
+    hideLoader();
+    showErr('reset-error', err.message);
+  }
+};
+
+// ════════════════════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════════════════════
+const loadDashboard = async () => {
+  try {
+    const data = await api('/progress/dashboard');
+    document.getElementById('d-enrolled').textContent = data.stats.enrolled;
+    document.getElementById('d-lessons').textContent  = data.stats.lessons_done;
+    document.getElementById('d-score').textContent    = data.stats.avg_score + '%';
+    document.getElementById('d-certs').textContent    = data.stats.certificates;
+
+    const list = document.getElementById('dash-progress-list');
+    if (data.courses.length === 0) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">📖</div><h3>No courses yet</h3><p>Enrol in a course to see your progress here.</p></div>';
+      return;
+    }
+    list.innerHTML = data.courses.map(c => `
+      <div class="course-item">
+        <div class="ci-icon teal">${c.thumbnail_emoji}</div>
+        <div class="ci-info">
+          <div class="ci-name">${c.title}</div>
+          <div class="ci-meta">${c.completed_lessons} of ${c.total_lessons} lessons done</div>
+          <div class="progress-bar-wrap"><div class="progress-bar" style="width:${c.pct||0}%"></div></div>
+        </div>
+        <div class="ci-pct">${c.pct||0}%</div>
+      </div>`).join('');
+  } catch (err) {
+    console.error('Dashboard load error:', err);
+  }
+};
+
+// ════════════════════════════════════════════════════════════
+//  COURSES
+// ════════════════════════════════════════════════════════════
+const loadCourses = async () => {
+  const grid = document.getElementById('courses-grid');
+  grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="spinner" style="margin:0 auto;"></div></div>';
+  try {
+    const data = await api('/courses');
+    allCourses = data.courses;
+    renderCourses(allCourses);
+  } catch (err) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><p style="color:var(--danger)">Failed to load courses: ${err.message}</p></div>`;
+  }
+};
+
+const renderCourses = (courses) => {
+  const grid = document.getElementById('courses-grid');
+  if (courses.length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📚</div><h3>No courses found</h3></div>';
+    return;
+  }
+  grid.innerHTML = courses.map(c => `
+    <div class="course-card" data-level="${c.level}">
+      <div class="cc-thumb ${c.thumbnail_color}">${c.thumbnail_emoji}</div>
+      <div class="cc-body">
+        <span class="cc-level ${c.level}">${c.level}</span>
+        <div class="cc-title">${c.title}</div>
+        <div class="cc-desc">${c.description || ''}</div>
+        <div class="cc-meta"><span>📖 ${c.total_lessons} lessons</span><span>⏱ ${c.duration_hours} hrs</span></div>
+      </div>
+      <div class="cc-footer">
+        <span style="font-size:.78rem;color:var(--muted);" id="enroll-status-${c.id}">Free</span>
+        <button class="btn btn-outline btn-sm" onclick="enrollCourse(${c.id},'${c.title}')">Enroll Free</button>
+      </div>
+    </div>`).join('');
+};
+
+const filterCourses = (level, btn) => {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = level === 'all' ? allCourses : allCourses.filter(c => c.level === level);
+  renderCourses(filtered);
+};
+
+const enrollCourse = async (courseId, title) => {
+  showLoader('Enrolling you in the course...');
+  try {
+    await api(`/courses/${courseId}/enroll`, { method: 'POST' });
+    hideLoader();
+    showToast('✅ Enrolled in "' + title + '"! Go to My Lessons to start.');
+    document.getElementById('enroll-status-' + courseId).textContent = '✅ Enrolled';
+    loadDashboard();
+    openCourseLesson(courseId);
+  } catch (err) {
+    hideLoader();
+    if (err.message.includes('already enrolled')) {
+      showToast('ℹ️ You are already enrolled in this course.');
+      openCourseLesson(courseId);
+    } else {
+      showToast('❌ ' + err.message);
+    }
+  }
+};
+
+// ════════════════════════════════════════════════════════════
+//  LESSONS
+// ════════════════════════════════════════════════════════════
+const openCourseLesson = async (courseId) => {
+  switchTab('lessons', document.querySelectorAll('#sidebar-nav .nav-item')[2]);
+  showLoader('Loading lessons...');
+  try {
+    const data = await api(`/courses/${courseId}`);
+    activeCourse = data.course;
+    document.getElementById('lesson-course-title').textContent = '📘 ' + data.course.title;
+    const list = document.getElementById('lesson-nav-list');
+    list.innerHTML = data.lessons.map((l, i) => `
+      <li class="lesson-nav-item ${i === 0 ? 'active' : ''}" onclick="loadLesson(${courseId},${l.id},this)">
+        <div class="lesson-check">${i === 0 ? '' : ''}</div>
+        ${l.title}
+      </li>`).join('');
+    hideLoader();
+    if (data.lessons.length > 0) loadLesson(courseId, data.lessons[0].id, list.firstElementChild);
+  } catch (err) {
+    hideLoader();
+    showToast('❌ ' + err.message);
+  }
+};
+
+const loadLesson = async (courseId, lessonId, el) => {
+  document.querySelectorAll('.lesson-nav-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  showLoader('Loading lesson...');
+  try {
+    const data = await api(`/courses/${courseId}/lessons/${lessonId}`);
+    currentLesson = { courseId, lessonId };
+    const l = data.lesson;
+    document.getElementById('lesson-content').innerHTML = `
+      <p style="font-size:.78rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">
+        Lesson ${l.order_num} · ${l.duration_min} min</p>
+      <h1>${l.title}</h1>
+      <p style="color:var(--muted);margin-bottom:24px;">${activeCourse ? activeCourse.title : ''} · Beginner</p>
+      ${l.video_url ? `<div class="lesson-video-placeholder" onclick="showToast('▶️ Opening video...')">▶</div>` : ''}
+      <div class="tip-box"><strong>💡 Tip:</strong><p>Read carefully and take your time. There is no rush.</p></div>
+      <div class="lesson-body-text">${l.content || 'Lesson content coming soon.'}</div>
+      <div style="margin-top:32px;display:flex;justify-content:space-between;align-items:center;">
+        <button class="btn btn-ghost btn-sm" style="color:var(--navy);border:1.5px solid #DDE3E8;" onclick="showToast('Go to previous lesson')">← Previous</button>
+        <button class="btn btn-primary btn-sm" onclick="markLessonComplete(${courseId},${lessonId})">
+          ${data.completed ? '✅ Already Complete' : 'Mark Complete & Continue →'}
+        </button>
+      </div>`;
+    hideLoader();
+  } catch (err) {
+    hideLoader();
+    document.getElementById('lesson-content').innerHTML = `<div class="empty-state"><p style="color:var(--danger)">${err.message}</p></div>`;
+  }
+};
+
+const markLessonComplete = async (courseId, lessonId) => {
+  showLoader('Saving progress...');
+  try {
+    const data = await api(`/courses/${courseId}/lessons/${lessonId}/complete`, { method: 'POST' });
+    hideLoader();
+    showToast('✅ Lesson complete! Great work.');
+    if (data.course_completed) {
+      showToast('🏆 Course complete! Check your certificates.');
+      setTimeout(() => switchTab('progress', document.querySelectorAll('#sidebar-nav .nav-item')[3]), 2000);
+    }
+    loadDashboard();
+  } catch (err) {
+    hideLoader();
+    showToast('❌ ' + err.message);
+  }
+};
+
+// ════════════════════════════════════════════════════════════
+//  PROGRESS
+// ════════════════════════════════════════════════════════════
+const loadProgress = async () => {
+  try {
+    const [dashData, histData, certData] = await Promise.all([
+      api('/progress/dashboard'),
+      api('/quizzes/my-history'),
+      api('/progress/certificates')
+    ]);
+
+    // Progress cards
+    const cards = document.getElementById('progress-cards');
+    if (dashData.courses.length === 0) {
+      cards.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📈</div><h3>No progress yet</h3><p>Enrol in courses to see progress here.</p></div>';
+    } else {
+      cards.innerHTML = dashData.courses.map(c => `
+        <div class="progress-course-card">
+          <div class="pcc-header"><div class="pcc-icon">${c.thumbnail_emoji}</div>
+          <div><div class="pcc-title">${c.title}</div><div class="pcc-status">${c.pct >= 100 ? 'Complete ✅' : 'In Progress'}</div></div></div>
+          <div class="pcc-pct">${c.pct||0}%</div>
+          <div class="progress-bar-wrap" style="height:10px"><div class="progress-bar" style="width:${c.pct||0}%;height:100%"></div></div>
+          <p style="font-size:.82rem;color:var(--muted);margin-top:10px">${c.completed_lessons} of ${c.total_lessons} lessons complete</p>
+        </div>`).join('');
+    }
+
+    // Quiz history
+    const tbody = document.getElementById('quiz-history-body');
+    if (histData.history.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">No quizzes taken yet.</td></tr>';
+    } else {
+      tbody.innerHTML = histData.history.map(h => `
+        <tr>
+          <td>${h.quiz_title}</td>
+          <td>${h.course_title}</td>
+          <td><strong>${h.score}/${h.total}</strong></td>
+          <td><span class="td-badge ${h.passed ? 'active' : 'inactive'}">${h.passed ? 'Passed' : 'Retry'}</span></td>
+          <td>${new Date(h.attempted_at).toLocaleDateString()}</td>
+        </tr>`).join('');
+    }
+
+    // Certificates
+    if (certData.certificates.length > 0) {
+      const certHtml = certData.certificates.map(c => `
+        <div class="badge-item" style="margin-bottom:10px;">
+          <div class="badge-icon">🏆</div>
+          <div>
+            <div class="badge-name">${c.course_title}</div>
+            <div class="badge-desc">Issued ${new Date(c.issued_at).toLocaleDateString()}</div>
+          </div>
+          <a href="certificate.html?name=${encodeURIComponent((currentUser.first_name||'')+' '+(currentUser.last_name||''))}&course=${encodeURIComponent(c.course_title)}&code=${c.cert_code}&date=${new Date(c.issued_at).toLocaleDateString()}"
+             target="_blank" class="btn btn-primary btn-sm" style="margin-left:auto">View</a>
+        </div>`).join('');
+      document.getElementById('progress-cards').insertAdjacentHTML('afterend',
+        `<div class="card" style="margin-bottom:24px"><div class="section-title">🏆 Certificates</div>${certHtml}</div>`);
+    }
+
+  } catch (err) {
+    console.error('Progress load error:', err);
+  }
+};
+
+// ════════════════════════════════════════════════════════════
+//  NOTIFICATIONS
+// ════════════════════════════════════════════════════════════
+const loadNotifications = async () => {
+  try {
+    const data = await api('/progress/notifications');
+    const list  = document.getElementById('notif-list');
+    const badge = document.getElementById('notif-badge');
+    const unread = data.notifications.filter(n => !n.is_read);
+    if (unread.length > 0) badge.classList.add('show');
+
+    if (data.notifications.length === 0) {
+      list.innerHTML = '<div style="text-align:center;padding:32px;color:var(--muted)">No notifications yet.</div>';
+      return;
+    }
+    list.innerHTML = data.notifications.map(n => `
+      <div class="notif-item ${!n.is_read ? 'unread' : ''}">
+        <div class="notif-dot"></div>
+        <div><div class="notif-msg">${n.message}</div>
+        <div class="notif-time">${new Date(n.created_at).toLocaleString()}</div></div>
+      </div>`).join('');
+  } catch (err) {
+    console.error('Notifications error:', err);
+  }
+};
+
+const toggleNotif = () => {
+  document.getElementById('notif-panel').classList.toggle('open');
+  document.getElementById('notif-badge').classList.remove('show');
+};
+
+// ════════════════════════════════════════════════════════════
+//  ADMIN
+// ════════════════════════════════════════════════════════════
+const loadAdmin = async () => {
+  try {
+    const [statsData, usersData, coursesData] = await Promise.all([
+      api('/admin/stats'),
+      api('/admin/users'),
+      api('/courses')
+    ]);
+
+    document.getElementById('a-users').textContent   = statsData.stats.total_users;
+    document.getElementById('a-courses').textContent = statsData.stats.total_courses;
+    document.getElementById('a-quizzes').textContent = statsData.stats.total_quizzes;
+    document.getElementById('a-certs').textContent   = statsData.stats.total_certs;
+
+    document.getElementById('admin-users-body').innerHTML = usersData.users.map(u => `
+      <tr>
+        <td>${u.first_name} ${u.last_name}</td>
+        <td><span class="td-badge ${u.role === 'admin' ? 'admin' : 'active'}">${u.role}</span></td>
+        <td><span class="td-badge ${u.status === 'active' ? 'active' : 'inactive'}">${u.status}</span></td>
+        <td>
+          <button class="icon-btn" onclick="showToast('✏️ Editing user ${u.id}...')">✏️</button>
+          <button class="icon-btn" onclick="deleteUser(${u.id})">🗑️</button>
+        </td>
+      </tr>`).join('');
+
+    document.getElementById('admin-courses-body').innerHTML = coursesData.courses.map(c => `
+      <tr>
+        <td>${c.title}</td>
+        <td>${c.total_lessons}</td>
+        <td><span class="td-badge ${c.status === 'published' ? 'active' : 'inactive'}">${c.status}</span></td>
+        <td>
+          <button class="icon-btn" onclick="showToast('✏️ Editing course...')">✏️</button>
+          <button class="icon-btn" onclick="deleteCourse(${c.id})">🗑️</button>
+        </td>
+      </tr>`).join('');
+
+  } catch (err) {
+    showToast('❌ Admin load error: ' + err.message);
+  }
+};
+
+const deleteUser = async (id) => {
+  if (!confirm('Are you sure you want to delete this user?')) return;
+  showLoader('Deleting user...');
+  try {
+    await api(`/admin/users/${id}`, { method: 'DELETE' });
+    hideLoader();
+    showToast('🗑️ User deleted.');
+    loadAdmin();
+  } catch (err) {
+    hideLoader();
+    showToast('❌ ' + err.message);
+  }
+};
+
+const deleteCourse = async (id) => {
+  if (!confirm('Archive this course?')) return;
+  showLoader('Archiving course...');
+  try {
+    await api(`/courses/${id}`, { method: 'DELETE' });
+    hideLoader();
+    showToast('🗑️ Course archived.');
+    loadAdmin();
+  } catch (err) {
+    hideLoader();
+    showToast('❌ ' + err.message);
+  }
+};
+
+const doCreateCourse = async () => {
+  const title = document.getElementById('new-course-title').value.trim();
+  const level = document.getElementById('new-course-level').value;
+  const desc  = document.getElementById('new-course-desc').value.trim();
+  if (!title) { showToast('⚠️ Please enter a course title.'); return; }
+  showLoader('Creating course...');
+  try {
+    await api('/courses', { method: 'POST', body: JSON.stringify({ title, level, description: desc }) });
+    hideLoader();
+    closeModal('addCourseModal');
+    showToast('✅ Course created as draft!');
+    loadAdmin();
+  } catch (err) {
+    hideLoader();
+    showToast('❌ ' + err.message);
+  }
+};
+
+// ════════════════════════════════════════════════════════════
+//  FAQ TOGGLE & SEARCH
+// ════════════════════════════════════════════════════════════
+const toggleFaq = (el) => {
+  el.classList.toggle('open');
+  el.querySelector('.faq-q span').textContent = el.classList.contains('open') ? '−' : '+';
+};
+
+const filterFAQ = (query) => {
+  document.querySelectorAll('.faq-item').forEach(item => {
+    const text = item.textContent.toLowerCase();
+    item.style.display = text.includes(query.toLowerCase()) ? '' : 'none';
+  });
+};
+</script>
+</body>
+</html>
